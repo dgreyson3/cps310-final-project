@@ -60,7 +60,8 @@ def main():
         print("3. Filter recipes by category")
         print("4. View recipe details")
         print("5. Search recipes by ingredient")
-        print("6. Exit")
+        print("6. Suggest a random meal")
+        print("7. Exit")
 
         choice = input("\nChoose an option: ").strip()
 
@@ -78,7 +79,15 @@ def main():
             ingredient = input("Enter an ingredient: ").strip()
             matches = search_by_ingredient(recipes, ingredient)
             list_recipes(matches)
-        elif choice == "6":
+        elif choice == "7":
+            suggestion = suggest_random_meal(recipes)
+
+            if suggestion is None:
+                print("No recipes available to suggest.")
+            else:
+                display_recipe(suggestion)
+
+        elif choice == "7":
             print("Goodbye!")
             break
         else:
