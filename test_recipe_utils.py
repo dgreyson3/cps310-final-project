@@ -79,3 +79,27 @@ def test_load_recipes_reads_json(tmp_path):
     ]
     recipe_file.write_text(json.dumps(sample), encoding="utf-8")
     assert load_recipes(recipe_file) == sample
+
+
+
+def test_search_by_ingredient_returns_all_matching_recipes():
+    from recipe_utils import search_by_ingredient
+
+    #arrange
+    recipes = [
+        {"name": "Chicken Alfredo", "ingredients": [{"name": "parmesan cheese"}]},
+        {"name": "Veggie Omelet", "ingredients": [{"name": "eggs"}]},
+        {"name": "Tomato Basil Pasta", "ingredients": [{"name": "parmesan cheese"}]},
+    ]
+
+    #act
+    matches = search_by_ingredient(recipes, "parmesan")
+
+    #assert
+    expected_names = ["Chicken Alfredo", "Tomato Basil Pasta"]
+
+    actual_names = []
+    for recipe in matches:
+        actual_names.append(recipe["name"])
+
+    assert actual_names == expected_names
