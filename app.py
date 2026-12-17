@@ -1,6 +1,6 @@
 """CPS 310 Recipe & Meal Planner starter application."""
 
-from recipe_utils import filter_by_category, load_config, load_recipes, search_by_name, search_by_ingredient
+from recipe_utils import filter_by_category, load_config, load_recipes, search_by_name, search_by_ingredient, suggest_random_meal, scale_recipe 
 
 
 def display_recipe(recipe):
@@ -44,7 +44,27 @@ def choose_recipe(recipes):
         print("Invalid selection.")
         return
 
-    display_recipe(recipes[selection - 1])
+    return recipes[selection - 1]
+
+def show_scaled_recipe(recipes):
+    """Prompt for a recipe and serving count, then display the scaled recipe."""
+    recipe = choose_recipe(recipes)
+    if recipe is None:
+        return
+
+    try:
+        new_servings = int(input("Enter the new number of servings: "))
+    except ValueError:
+        print("Please enter a whole number for servings.")
+        return
+
+    try:
+        scaled_recipe = scale_recipe(recipe, new_servings)
+    except ValueError as error:
+        print(error)
+        return
+
+    display_recipe(scaled_recipe)
 
 
 def main():
@@ -61,7 +81,8 @@ def main():
         print("4. View recipe details")
         print("5. Search recipes by ingredient")
         print("6. Suggest a random meal")
-        print("7. Exit")
+        print("7. Scale a recipe by servings")
+        print("8. Exit")
 
         choice = input("\nChoose an option: ").strip()
 
@@ -74,24 +95,28 @@ def main():
             category = input("Enter category: ").strip()
             list_recipes(filter_by_category(recipes, category))
         elif choice == "4":
-            choose_recipe(recipes)
+            recipe = choose_recipe(recipes)
+            if recipe is not None:
+                display_recipe(recipe)
         elif choice == "5":
             ingredient = input("Enter an ingredient: ").strip()
             matches = search_by_ingredient(recipes, ingredient)
             list_recipes(matches)
-        elif choice == "7":
+        elif choice == "6":
             suggestion = suggest_random_meal(recipes)
 
             if suggestion is None:
                 print("No recipes available to suggest.")
             else:
                 display_recipe(suggestion)
-
         elif choice == "7":
+            show_scaled_recipe(recipes)
+            
+        elif choice == "8":
             print("Goodbye!")
             break
         else:
-            print("Invalid option. Please choose 1-5.")
+            print("Invalid option. Please choose 1-8.")
 
 
 if __name__ == "__main__":
