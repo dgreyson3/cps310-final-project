@@ -58,3 +58,26 @@ def suggest_random_meal(recipes):
         return None
 
     return random.choice(recipes)
+
+
+def scale_recipe(recipe, new_servings):
+    """Return a copy of the recipe with quantities scaled to the new serving count."""
+    if new_servings <= 0:
+        raise ValueError("The new serving count must be greater than zero.")
+
+    original_servings = recipe["servings"]
+    if original_servings <= 0:
+        raise ValueError("The original serving count must be greater than zero.")
+
+    scale_factor = new_servings / original_servings
+    scaled_ingredients = []
+
+    for ingredient in recipe["ingredients"]:
+        scaled_ingredient = ingredient.copy()
+        scaled_ingredient["quantity"] = ingredient["quantity"] * scale_factor
+        scaled_ingredients.append(scaled_ingredient)
+
+    scaled_recipe = recipe.copy()
+    scaled_recipe["servings"] = new_servings
+    scaled_recipe["ingredients"] = scaled_ingredients
+    return scaled_recipe
