@@ -2,7 +2,7 @@
 
 import json
 
-from recipe_utils import filter_by_category, load_config, load_recipes, search_by_name, search_by_ingredient
+from recipe_utils import filter_by_category, load_config, load_recipes, search_by_name, search_by_ingredient,suggest_random_meal
 
 
 def test_search_by_name_finds_partial_match():
@@ -107,38 +107,76 @@ def test_search_by_ingredient_returns_all_matching_recipes():
 
 
 def test_search_by_ingredient_ignores_case():
-    # Arrange
+    #arrange
     omelet = {"name": "Veggie Omelet", "ingredients": [{"name": "spinach"}]}
     recipes = [omelet]
 
-    # Act
+    #act
     matches = search_by_ingredient(recipes, "SpInAcH")
 
-    # Assert
+    #assert
     assert matches == [omelet]
 
 
 def test_search_by_ingredient_returns_no_matches_for_blank_input():
-    # Arrange
+    #arrange
     recipes = [
         {"name": "Veggie Omelet", "ingredients": [{"name": "spinach"}]}
     ]
 
-    # Act
+    #act
     matches = search_by_ingredient(recipes, "   ")
 
-    # Assert
+    #assert
     assert matches == []
 
 
 def test_search_by_ingredient_returns_no_matches_for_unknown_ingredient():
-    # Arrange
+    #arrange
     recipes = [
         {"name": "Veggie Omelet", "ingredients": [{"name": "spinach"}]}
     ]
 
-    # Act
+    #act
     matches = search_by_ingredient(recipes, "cinnamon")
 
-    # Assert
+    #assert
     assert matches == []
+    
+def test_suggest_random_meal_returns_the_only_recipe():
+    #arrange
+    omelet = {"name": "Veggie Omelet"}
+    recipes = [omelet]
+
+    #act
+    suggestion = suggest_random_meal(recipes)
+
+    #assert
+    assert suggestion == omelet
+    
+    
+
+def test_suggest_random_meal_returns_none_for_an_empty_collection():
+    #arrange
+    recipes = []
+
+    #act
+    suggestion = suggest_random_meal(recipes)
+
+    #assert
+    assert suggestion is None
+
+
+def test_suggest_random_meal_returns_a_recipe_from_the_collection():
+    #arrange
+    recipes = [
+        {"name": "Veggie Omelet"},
+        {"name": "Chicken Alfredo"},
+        {"name": "Berry Smoothie"},
+    ]
+
+    #act
+    suggestion = suggest_random_meal(recipes)
+
+    #asserts
+    assert suggestion in recipes
