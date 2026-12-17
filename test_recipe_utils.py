@@ -153,3 +153,30 @@ def test_suggest_random_meal_returns_the_only_recipe():
 
     #assert
     assert suggestion == omelet
+    
+    
+
+def test_suggest_random_meal_returns_none_for_an_empty_collection():
+    #arrange
+    recipes = []
+
+    #act
+    suggestion = suggest_random_meal(recipes)
+
+    #assert
+    assert suggestion is None
+
+
+def test_suggest_random_meal_returns_a_recipe_from_the_collection():
+    #arrange
+    recipes = [
+        {"name": "Veggie Omelet"},
+        {"name": "Chicken Alfredo"},
+        {"name": "Berry Smoothie"},
+    ]
+
+    #act
+    suggestion = suggest_random_meal(recipes)
+
+    #asserts
+    assert suggestion in recipes
