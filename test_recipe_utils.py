@@ -2,7 +2,7 @@
 
 import json
 
-from recipe_utils import filter_by_category, load_config, load_recipes, search_by_name
+from recipe_utils import filter_by_category, load_config, load_recipes, search_by_name, search_by_ingredient
 
 
 def test_search_by_name_finds_partial_match():
@@ -83,7 +83,6 @@ def test_load_recipes_reads_json(tmp_path):
 
 
 def test_search_by_ingredient_returns_all_matching_recipes():
-    from recipe_utils import search_by_ingredient
 
     #arrange
     recipes = [
@@ -103,3 +102,43 @@ def test_search_by_ingredient_returns_all_matching_recipes():
         actual_names.append(recipe["name"])
 
     assert actual_names == expected_names
+    
+    
+
+
+def test_search_by_ingredient_ignores_case():
+    # Arrange
+    omelet = {"name": "Veggie Omelet", "ingredients": [{"name": "spinach"}]}
+    recipes = [omelet]
+
+    # Act
+    matches = search_by_ingredient(recipes, "SpInAcH")
+
+    # Assert
+    assert matches == [omelet]
+
+
+def test_search_by_ingredient_returns_no_matches_for_blank_input():
+    # Arrange
+    recipes = [
+        {"name": "Veggie Omelet", "ingredients": [{"name": "spinach"}]}
+    ]
+
+    # Act
+    matches = search_by_ingredient(recipes, "   ")
+
+    # Assert
+    assert matches == []
+
+
+def test_search_by_ingredient_returns_no_matches_for_unknown_ingredient():
+    # Arrange
+    recipes = [
+        {"name": "Veggie Omelet", "ingredients": [{"name": "spinach"}]}
+    ]
+
+    # Act
+    matches = search_by_ingredient(recipes, "cinnamon")
+
+    # Assert
+    assert matches == []
