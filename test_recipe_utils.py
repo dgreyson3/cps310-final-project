@@ -1,6 +1,6 @@
 """Tests for the starter Recipe & Meal Planner."""
 
-import json
+import json, pytest
 
 from recipe_utils import filter_by_category, load_config, load_recipes, search_by_name, search_by_ingredient, suggest_random_meal, scale_recipe
 
@@ -204,3 +204,46 @@ def test_scale_recipe_halves_quantities_and_preserves_original():
     assert recipe["servings"] == 4
     assert recipe["ingredients"][0]["quantity"] == 12
     assert recipe["ingredients"][1]["quantity"] == 1.5
+    
+
+
+def test_scale_recipe_doubles_quantities_when_servings_double():
+    #arrange
+    recipe = {
+        "servings": 2,
+        "ingredients": [{"name": "rice", "quantity": 1.5, "unit": "cups"}],
+    }
+
+    #act
+    scaled = scale_recipe(recipe, 4)
+
+    #assert
+    assert scaled["servings"] == 4
+    assert scaled["ingredients"][0]["quantity"] == 3
+
+
+def test_scale_recipe_keeps_quantities_for_same_serving_count():
+    #arrange
+    recipe = {
+        "servings": 2,
+        "ingredients": [{"name": "rice", "quantity": 1.5, "unit": "cups"}],
+    }
+
+    #act
+    scaled = scale_recipe(recipe, 2)
+
+    #assert
+    assert scaled == recipe
+
+
+@pytest.mark.parametrize("new_servings", [0, -1])
+def test_scale_recipe_rejects_nonpositive_servings(new_servings):
+    #arrange
+    recipe = {
+        "servings": 2,
+        "ingredients": [{"name": "rice", "quantity": 1.5, "unit": "cups"}],
+    }
+
+    #act/assert
+    with pytest.raises(ValueError):
+        scale_recipe(recipe, new_servings)
